@@ -298,7 +298,7 @@ def encode(xyz,faces,norm,uv,side,png,size,skin,views=None):
     return g.bytes(),(skin[0][ix],skin[1][ix])
 
 
-def generate(path,out,mode='auto'):
+def generate(path,out,mode='auto',reference_manifest=None):
     # Explicit template path only. Auto must stay image-driven for fidelity.
     # (The registered swordsman template is a fixed character layout and breaks
     # fidelity for arbitrary uploaded sheets/characters.)
@@ -315,7 +315,15 @@ def generate(path,out,mode='auto'):
         del source,single
     # auto/humanoid/creature/universal: image-driven only (no fixed template).
     views={}
-    image,mask,report=extract(path,views)
+    if reference_manifest:
+        from reference_views import load_manifest
+        from character_views import register_explicit
+        image,mask,report=extract(path)
+        refs=load_manifest(reference_manifest)
+        registered=register_explicit(mask,report.copy(),refs,report)
+        if registered:views.update(registered)
+    else:
+        image,mask,report=extract(path,views)
     bones=fit(image,mask,mode,report)
     from character_seams import release
     mask,cuts=release(image,mask,bones,report) if not views else (mask,[])
@@ -340,5 +348,5 @@ if __name__=='__main__':
     import json,sys
     out=Path(sys.argv[2])
     out.mkdir(exist_ok=True,parents=True)
-    print(json.dumps(generate(Path(sys.argv[1]),out,sys.argv[3]),allow_nan=False))
+    print(json.dumps(generate(Path(sys.argv[1]),out,sys.argv[3],Path(sys.argv[4]) if len(sys.argv)>4 else None),allow_nan=False))
 

@@ -35,6 +35,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from optional_engines import ENGINES as OPTIONAL_ENGINES, status as optional_status, generate as optional_generate
+from reference_views import (EXTRA_ROLES, CHARACTER_MODES, MAX_VIEWS, MAX_IMAGE_BYTES,
+                             MAX_TOTAL_BYTES, MAX_PIXELS, role_summary, load_manifest)
 
 ROOT = Path(__file__).resolve().parent
 OUTPUTS = ROOT / "outputs"
@@ -327,7 +329,7 @@ def _run_heightmap_fallback(job_id: str, image_path: Path, remove_bg: bool, mc_r
 _image_slot = threading.Semaphore(1)
 
 
-def _run_image_to_3d(job_id: str, image_path: Path, remove_bg: bool, foreground_ratio: float, mc_resolution: int, engine_mode: str = "auto"):
+def _run_image_to_3d(job_id: str, image_path: Path, remove_bg: bool, foreground_ratio: float, mc_resolution: int, engine_mode: str = "auto", reference_manifest: Optional[Path] = None):
     import subprocess
     with _image_slot:
         try:
@@ -335,6 +337,12 @@ def _run_image_to_3d(job_id: str, image_path: Path, remove_bg: bool, foreground_
             update_job(job_id, status="processing", message="Analisando imagem (vis?o computacional local)...")
             out = OUTPUTS / job_id
             out.mkdir(parents=True, exist_ok=True)
+            refs = load_manifest(reference_manifest) if reference_manifest else {}
+            if refs:
+                registration = role_summary(refs, engine_mode)
+                if engine_mode in CHARACTER_MODES:
+                    registration.update(status="front_only_fallback", reason="Motor por vistas ainda não confirmou o registro; extras preservadas.")
+                update_job(job_id, result={"reference_registration": registration})
             if engine_mode in OPTIONAL_ENGINES:
                 from PIL import Image, ImageOps
                 from heightmap_engine import _remove_bg_simple
@@ -360,7 +368,7 @@ def _run_image_to_3d(job_id: str, image_path: Path, remove_bg: bool, foreground_
             # For AUTO/character modes on a sheet we keep the FULL sheet so character_volume
             # can register front/back/side views (best fidelity). We never auto-route to
             # the fixed swordsman template.
-            if py.exists() and (ROOT / "sheet_model.py").exists() and engine_mode in ("auto","humanoid","creature","universal","triposr","heightmap","swordsman_template","sheet_swordsman"):
+            if not refs and py.exists() and (ROOT / "sheet_model.py").exists() and engine_mode in ("auto","humanoid","creature","universal","triposr","heightmap","swordsman_template","sheet_swordsman"):
                 try:
                     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONIOENCODING="utf-8")
                     proc = subprocess.run([str(py), "-B", str(ROOT / "sheet_model.py"), str(image_path), str(out)],
@@ -457,7 +465,10 @@ def _run_image_to_3d(job_id: str, image_path: Path, remove_bg: bool, foreground_
                     raise RuntimeError("Ambiente Python 3.12 de personagens indispon?vel.")
                 env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", PYTHONIOENCODING="utf-8")
                 update_job(job_id, status="processing", message="Ajustando contorno, profundidade, articula??es e textura pela imagem...")
-                proc = subprocess.run([str(py), "-B", str(ROOT / "character_volume.py"), str(src_for_mode), str(out), engine_mode],
+                args = [str(py), "-B", str(ROOT / "character_volume.py"), str(src_for_mode), str(out), engine_mode]
+                if refs:
+                    args.append(str(reference_manifest))
+                proc = subprocess.run(args,
                                       env=env, cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace", timeout=900)
                 if proc.returncode == 0 and proc.stdout.strip():
                     report = json.loads(proc.stdout.strip().splitlines()[-1])
@@ -473,6 +484,12 @@ def _run_image_to_3d(job_id: str, image_path: Path, remove_bg: bool, foreground_
                         result["quality_note"] = "Reconstru??o local por vistas detectadas (frente/costas/perfil) com textura projetada. Melhor fidelidade que single-view; revise detalhes finos."
                     else:
                         result["quality_note"] = "Reconstru??o local guiada por imagem (segmenta??o + pose + depth + textura projetada). N?o ? 1:1 com Tripo cloud; revise frente/verso."
+                    if refs:
+                        reg = report.get("reference_registration", {})
+                        if reg.get("status") == "registered_three_views":
+                            result["quality_note"] = "Frente e perfil usados no ajuste de volume; costas alinhadas e projetadas na textura. Demais vistas ficam guardadas para conferência. Revisão visual obrigatória."
+                        else:
+                            result["quality_note"] = "Somente frente usada: " + reg.get("reason", "vistas adicionais não registradas.")
                     if sheet_detected and not report.get("views"):
                         result["quality_note"] += " Prancha detectada, mas as vistas n?o foram registradas automaticamente; resultado baseado em vista ?nica."
                     if "sling" in report.get("variants", {}):
@@ -1263,6 +1280,7 @@ def health():
     return {
         "ok": True,
         "name": "Forge3D Studio",
+        "reference_views": {"api": 1, "max_images": MAX_VIEWS},
         "engines": {
             **{key: optional_status(key) for key in OPTIONAL_ENGINES},
             "procedural": {"available": True, "modes": ["text_params_to_3d_asset"]},
@@ -1375,43 +1393,93 @@ def generate_text_to_3d(payload: Dict[str, Any] = Body(...)):
 
 @app.post("/api/generate/image-to-3d")
 async def generate_image_to_3d(
+    request: Request,
     image: UploadFile = File(...),
     remove_bg: bool = Form(True),
     foreground_ratio: float = Form(0.85),
     mc_resolution: int = Form(256),
     engine_mode: str = Form("auto"),
+    view_back: Optional[UploadFile] = File(None),
+    view_profile_right: Optional[UploadFile] = File(None),
+    view_profile_left: Optional[UploadFile] = File(None),
+    view_front_threequarter_right: Optional[UploadFile] = File(None),
+    view_front_threequarter_left: Optional[UploadFile] = File(None),
+    view_back_threequarter_right: Optional[UploadFile] = File(None),
+    view_back_threequarter_left: Optional[UploadFile] = File(None),
 ):
-    if not image.content_type or not image.content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="Envie uma imagem.")
-    data = await image.read(20 * 1024 * 1024 + 1)
-    if len(data) > 20 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Imagem muito grande (max 20MB).")
-    # Preserve the original for multi-view registration and texture sampling.
-    try:
-        from PIL import Image
-        import io
-        with Image.open(io.BytesIO(data)) as im0:
-            if im0.width * im0.height > 26_000_000:
-                raise HTTPException(400, "Limite de 26 megapixels por imagem.")
-            im0.verify()
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise HTTPException(400, "Arquivo de imagem inválido.") from exc
+    # Explicit named slots preserve the legacy front-only API. Reject unknown,
+    # repeated or excessive images rather than silently discarding them.
+    import io
+    from PIL import Image
+    from starlette.datastructures import UploadFile as StarletteUploadFile
+
+    form = await request.form()
+    allowed = {"image", *("view_" + role for role in EXTRA_ROLES)}
+    uploads = {}
+    for key, value in form.multi_items():
+        if isinstance(value, StarletteUploadFile) or key.startswith("view_"):
+            if key not in allowed or key in uploads or not isinstance(value, StarletteUploadFile):
+                raise HTTPException(400, "Rótulo de vista inválido ou repetido.")
+            uploads[key] = value
+    if len(uploads) > MAX_VIEWS:
+        raise HTTPException(400, "Máximo de oito imagens, incluindo a frente.")
+    # All files validated before creating a job; bounded aggregate memory.
+    validated = {}
+    total = 0
+    for field, file in uploads.items():
+        role = "front" if field == "image" else field[5:]
+        if not file.content_type or not file.content_type.startswith("image/"):
+            raise HTTPException(400, f"{role}: envie uma imagem.")
+        data = await file.read(MAX_IMAGE_BYTES + 1)
+        if not data or len(data) > MAX_IMAGE_BYTES:
+            raise HTTPException(400, f"{role}: imagem vazia ou maior que 20 MB.")
+        total += len(data)
+        if total > MAX_TOTAL_BYTES:
+            raise HTTPException(400, "Limite total de 80 MB nas referências.")
+        try:
+            with Image.open(io.BytesIO(data)) as im0:
+                if im0.width * im0.height > MAX_PIXELS:
+                    raise HTTPException(400, f"{role}: limite de 26 megapixels por imagem.")
+                ext = {"PNG":".png","JPEG":".jpg","WEBP":".webp","BMP":".bmp","TIFF":".tiff","GIF":".gif"}.get(im0.format)
+                if not ext:
+                    raise ValueError("Formato de imagem não suportado.")
+                im0.verify()
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(400, f"{role}: arquivo de imagem inválido.") from exc
+        validated[role] = (data, ext)
+    if "front" not in validated:
+        raise HTTPException(400, "Imagem frontal obrigatória.")
     engine_mode = (engine_mode or "auto").strip().lower()
     if engine_mode in OPTIONAL_ENGINES and not optional_status(engine_mode)["available"]:
-        raise HTTPException(503, detail=optional_status(engine_mode)["note"])
+        raise HTTPException(status_code=503, detail=optional_status(engine_mode)["note"])
     if engine_mode not in {"auto","triposr","heightmap","swordsman_template","universal","creature","humanoid",*OPTIONAL_ENGINES}:
         engine_mode = "auto"
-    job = new_job("image_to_3d", "local_recon", {"filename": image.filename, "remove_bg": remove_bg, "mc_resolution": mc_resolution, "engine_mode": engine_mode})
+    refs = {role: "references/" + role + validated[role][1] for role in EXTRA_ROLES if role in validated}
+    summary = role_summary(refs, engine_mode)
+    job = new_job("image_to_3d", "local_recon", {
+        "filename": image.filename, "remove_bg": remove_bg, "mc_resolution": mc_resolution,
+        "engine_mode": engine_mode, "reference_registration": summary,
+    })
     job_dir = JOBS_DIR / job["id"]
     job_dir.mkdir(parents=True, exist_ok=True)
-    suffix = Path(image.filename or "input.png").suffix or ".png"
-    input_path = job_dir / f"input{suffix}"
-    input_path.write_bytes(data)
-    t = threading.Thread(target=_run_image_to_3d, args=(job["id"], input_path, bool(remove_bg), float(foreground_ratio), int(mc_resolution), engine_mode), daemon=True)
+    front_data, ext = validated.pop("front")
+    input_path = job_dir / ("input" + ext)
+    input_path.write_bytes(front_data)
+    manifest = None
+    if refs:
+        (job_dir / "references").mkdir(exist_ok=True)
+        for role, rel in refs.items():
+            (job_dir / rel).write_bytes(validated[role][0])
+        manifest = job_dir / "reference_manifest.json"
+        manifest.write_text(json.dumps({"schema":1,"views":refs}, indent=2),encoding="utf-8")
+    args = (job["id"], input_path, bool(remove_bg), float(foreground_ratio), int(mc_resolution), engine_mode)
+    if manifest:
+        args += (manifest,)
+    t = threading.Thread(target=_run_image_to_3d,args=args,daemon=True)
     t.start()
-    return {"job_id": job["id"], "status": "queued"}
+    return {"job_id": job["id"], "status": "queued", "references": summary}
 
 
 @app.post("/api/generate/procedural")

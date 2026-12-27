@@ -6,7 +6,7 @@
   <title>Forge3D Studio</title>
   <link rel="icon" href="data:,">
   <script type="importmap">{"imports":{"three":"/static/vendor/three/build/three.module.js","three/addons/":"/static/vendor/three/examples/jsm/"}}</script>
-  <link rel="stylesheet" href="/static/styles.css?v=motion3" />
+  <link rel="stylesheet" href="/static/styles.css?v=multiview1" />
 </head>
 <body>
   <div class="app" id="app">
@@ -91,7 +91,7 @@
             </div>
           </div>
           <div class="mode-pane active" id="mode-image">
-            <label class="label" for="fileInput">Imagem ou prancha de personagem</label>
+            <label class="label" for="fileInput">Frente ou prancha de personagem</label>
             <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden />
             <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Selecionar imagem">
               <div class="drop-inner" id="dropInner">
@@ -102,6 +102,15 @@
               <img class="input-preview hidden" id="inputPreview" alt="Referência enviada" />
               <button class="clear-btn hidden" id="clearBtn" aria-label="Remover imagem">×</button>
             </div>
+            <details class="reference-views" id="referenceViews">
+              <summary>Ângulos extras <span id="referenceCount" aria-live="polite">0/7 extras</span></summary>
+              <p>Envie a mesma figura inteira, escala e pose, em fundo simples. Frente + costas + um perfil podem ser registrados. As vistas oblíquas ficam guardadas para conferência.</p>
+              <div id="referenceGrid" class="reference-grid"></div>
+              <div class="reference-footer">
+                <small id="referenceModeNote">Até 8 imagens no total; 20 MB cada, 80 MB combinadas.</small>
+                <button type="button" id="clearReferenceViews">Limpar extras</button>
+              </div>
+            </details>
             <label class="reconstruction" for="engineMode">Reconstrução
               <select id="engineMode">
                 <option value="auto" selected>Auto (fidelidade: visão CV + volume/textura pela imagem)</option>
@@ -295,6 +304,6 @@
     </main>
   </div>
 
-  <script type="module" src="/static/app.js?v=characters6"></script>
+  <script type="module" src="/static/app.js?v=multiview1"></script>
 </body>
 </html>

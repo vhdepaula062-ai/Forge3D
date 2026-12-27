@@ -31,7 +31,7 @@ const els = {
   jobsList: $('jobsList'), refreshJobsBtn: $('refreshJobsBtn'),
 };
 
-let state = { kind: 'crate', selectedFile: null, pollTimer: null, busy: false };
+let state = { kind: 'crate', selectedFile: null, referenceFiles: {}, pollTimer: null, busy: false };
 
 function setStatus(text, mode='idle') {
   els.statusText.textContent = text;
@@ -152,6 +152,60 @@ els.fileInput.addEventListener('change', ()=>{ const f=els.fileInput.files&&els.
 ['dragenter','dragover'].forEach(evt=>els.dropzone.addEventListener(evt,(e)=>{e.preventDefault(); els.dropzone.classList.add('drag');}));
 ['dragleave','drop'].forEach(evt=>els.dropzone.addEventListener(evt,(e)=>{e.preventDefault(); els.dropzone.classList.remove('drag');}));
 els.dropzone.addEventListener('drop',(e)=>{ const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f&&f.type.startsWith('image/')) showPreview(f); });
+// Individually labeled turnaround slots. No arbitrary unlabeled fusion.
+const referenceRoles = [
+  ['back','Costas'], ['profile_right','Perfil direito'], ['profile_left','Perfil esquerdo'],
+  ['front_threequarter_right','Frente ¾ direito'], ['front_threequarter_left','Frente ¾ esquerdo'],
+  ['back_threequarter_right','Costas ¾ direito'], ['back_threequarter_left','Costas ¾ esquerdo'],
+];
+const referenceControls = new Map();
+function updateReferenceCount(){
+  const count=Object.keys(state.referenceFiles).length;
+  $('referenceCount').textContent=count+'/7 extras';
+  const characterModes=['auto','humanoid','creature','universal'];
+  $('referenceModeNote').textContent=characterModes.includes($('engineMode')?.value)
+    ? 'Até 8 imagens no total; 20 MB cada, 80 MB combinadas.'
+    : 'Este motor usa somente a frente. Extras serão guardadas localmente, não fundidas.';
+}
+function clearReference(role){
+  const c=referenceControls.get(role);
+  if(!c)return;
+  if(c.url) URL.revokeObjectURL(c.url);
+  c.url=null;c.input.value='';c.preview.removeAttribute('src');c.preview.classList.add('hidden');
+  c.caption.textContent='Adicionar';c.remove.classList.add('hidden');c.card.classList.remove('filled');
+  delete state.referenceFiles[role];updateReferenceCount();
+}
+function chooseReference(role,file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')||file.size>20*1024*1024){
+    setStatus('Selecione JPG, PNG ou WebP de até 20 MB.','err');return;
+  }
+  clearReference(role);
+  const c=referenceControls.get(role);state.referenceFiles[role]=file;
+  c.url=URL.createObjectURL(file);c.preview.src=c.url;c.preview.classList.remove('hidden');
+  c.caption.textContent=file.name;c.remove.classList.remove('hidden');c.card.classList.add('filled');
+  updateReferenceCount();
+}
+for(const [role,label] of referenceRoles){
+  const card=document.createElement('div');card.className='reference-card';
+  const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.hidden=true;input.id='reference_'+role;
+  const add=document.createElement('button');add.type='button';add.className='reference-add';add.setAttribute('aria-label','Selecionar '+label);
+  const title=document.createElement('b');title.textContent=label;
+  const preview=document.createElement('img');preview.alt='';preview.className='hidden';
+  const caption=document.createElement('span');caption.textContent='Adicionar';
+  add.append(title,preview,caption);
+  const remove=document.createElement('button');remove.type='button';remove.className='reference-remove hidden';remove.textContent='×';remove.setAttribute('aria-label','Remover '+label);
+  add.addEventListener('click',()=>input.click());
+  input.addEventListener('change',()=>chooseReference(role,input.files?.[0]));
+  remove.addEventListener('click',()=>clearReference(role));
+  add.addEventListener('dragover',e=>e.preventDefault());
+  add.addEventListener('drop',e=>{e.preventDefault();chooseReference(role,e.dataTransfer?.files?.[0]);});
+  card.append(input,add,remove);$('referenceGrid').append(card);
+  referenceControls.set(role,{card,input,preview,caption,remove,url:null});
+}
+$('clearReferenceViews').addEventListener('click',()=>referenceRoles.forEach(([role])=>clearReference(role)));
+$('engineMode').addEventListener('change',updateReferenceCount);
+updateReferenceCount();
 if (els.mcRes) els.mcRes.addEventListener('input', ()=> els.resVal.textContent = els.mcRes.value);
 
 els.dropzone.addEventListener('keydown',e=>{if(e.target===els.dropzone&&['Enter',' '].includes(e.key)){e.preventDefault();els.fileInput.click();}});
@@ -364,7 +418,7 @@ async function loadModelFromJob(job,variant='model'){
     if(r.selection==='registered_multiview')els.metaInfo.textContent+=' · 8 marcos · 3 poses';
     if(general){
       const anatomy={humanoid:'Corpo inteiro',bust:'Busto',adaptive:'Forma livre'}[r.anatomy];
-      els.metaInfo.textContent=els.metaInfo.textContent.replace('Prancha',anatomy)+(r.views?' · Frente, perfil e costas da prancha':' · Costas estimadas');
+      els.metaInfo.textContent=els.metaInfo.textContent.replace('Prancha',anatomy)+(r.reference_registration?.status==='registered_three_views'?' · Frente/perfil + textura de costas':r.views?' · Frente, perfil e costas da prancha':' · Costas estimadas');
     }
     if(Object.values(stats.silhouettes||{}).some(test=>test.review)){
       els.metaInfo.textContent+=' · Revisar partes soltas';
@@ -413,6 +467,8 @@ async function present(job){
     await loadModelFromJob(job);
     const r=job.result_json||{};
     if((r.engine||'').startsWith('heightmap'))setStatus('Apenas relevo. Reconstrução 3D indisponível.','err');
+    else if(job.type==='image_to_3d'&&r.reference_registration?.status==='registered_three_views')setStatus('3 referências registradas. Revisão visual pendente.','idle');
+    else if(job.type==='image_to_3d'&&r.reference_registration?.uploaded?.length>1)setStatus('Somente frente usada; extras guardadas. '+(r.reference_registration.reason||''),'idle');
     else if(job.type==='image_to_3d')setStatus('Arquivo aberto. Fidelidade visual pendente.','idle');
     else setStatus('Modelo aberto.','ok');
   }catch(e){setStatus(e.message,'err');}
@@ -513,12 +569,15 @@ async function startImage(){
   setBusy(true); setOverlay(true,'enviando imagem...'); setStatus('convertendo imagem em 3D...', 'busy'); setDownloads({});
   const fd = new FormData();
   fd.append('image', state.selectedFile);
+  for(const [role,file] of Object.entries(state.referenceFiles))fd.append('view_'+role,file);
+  if(state.selectedFile.size+Object.values(state.referenceFiles).reduce((n,f)=>n+f.size,0)>80*1024*1024){setBusy(false);setOverlay(false);setStatus('As referências devem ocupar até 80 MB no total.','err');return;}
   fd.append('remove_bg', String(els.removeBg.checked));
   fd.append('foreground_ratio', '0.85');
   fd.append('mc_resolution', String(els.mcRes.value || 256));
   fd.append('engine_mode', String((document.getElementById('engineMode')||{}).value || 'auto'));
   try{
     const health=await fetchJson('/api/health');
+    if(Object.keys(state.referenceFiles).length && health.reference_views?.api !== 1){throw new Error('Reabra o Forge3D para ativar os novos angulos. Nenhuma imagem foi enviada.');}
     if(!health.engines?.character_volume?.available && !['heightmap','triposr','sf3d','spar3d','trellis2'].includes(fd.get('engine_mode'))){
       throw new Error('Esta instância não tem o motor de personagens. Abra o Forge3D atualizado.');
     }

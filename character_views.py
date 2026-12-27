@@ -110,3 +110,101 @@ def profile_uv(views,xyz,uv):
     t=np.clip((xyz[:,2]-lo[r])/np.maximum(.001,hi[r]-lo[r]),0,1)
     left,right=bounds(profile,rows)
     return (left[r]+(right[r]-left[r])*t)/profile.shape[1]
+
+
+def register_explicit(front, front_report, refs, report, extract_view=None):
+    """Register a labeled back and one side view independently of sheet heuristics.
+
+    Image resolution need not match: check aspect ratios at normalized height.
+    Both rear and profile must pass; otherwise the established single-view path
+    remains intact. Extra oblique images are retained, never claimed as fused.
+    """
+    from reference_views import EXTRA_ROLES, PROFILE_ROLES, role_summary
+    if extract_view is None:
+        from character_fit import extract as extract_view
+    summary = role_summary(refs, "auto")
+    summary["status"] = "front_only"
+    summary["checks"] = {}
+    report["reference_registration"] = summary
+    if not refs:
+        return None
+    if front_report.get("full_views", 0) >= 2 or front_report.get("touches_frame"):
+        summary["reason"] = "A imagem frontal não é uma vista única completa; envie cada ângulo separadamente."
+        return None
+    if "back" not in refs or not any(role in refs for role in PROFILE_ROLES):
+        summary["reason"] = "Ajuste por vistas exige costas e pelo menos um perfil completos."
+        return None
+    h, w = front.shape
+    def load(role):
+        check = summary["checks"].setdefault(role, {})
+        try:
+            im, mask, info = extract_view(refs[role])
+            if info.get("full_views", 0) >= 2 or info.get("touches_frame"):
+                raise ValueError("Vista cortada ou com várias figuras.")
+            rh, rw = mask.shape
+            ratio = (rw / rh) / (w / h)
+            check["normalized_width_ratio"] = round(float(ratio), 4)
+            if not mask.any() or not np.all(np.any(mask, axis=1)):
+                raise ValueError("Silhueta incompleta.")
+            return im, mask, ratio, info
+        except (OSError, ValueError, RuntimeError) as exc:
+            check.update(accepted=False, reason=str(exc)[:160])
+            return None
+    result = load("back")
+    if result is None:
+        summary["reason"] = "Costas não registradas; reconstrução baseada apenas na frente."
+        return None
+    back, rear_mask, ratio, back_info = result
+    rear = np.asarray(Image.fromarray(rear_mask[:, ::-1]).resize((w, h), Image.Resampling.NEAREST))
+    iou = (front & rear).sum() / max(1, (front | rear).sum())
+    bc = summary["checks"]["back"]
+    bc["silhouette_iou"] = round(float(iou), 4)
+    bc["accepted"] = bool(.84 < ratio < 1.16 and iou >= .76)
+    if not bc["accepted"]:
+        bc["reason"] = "Proporção ou sobreposição de silhueta incompatível."
+        summary["reason"] = "Costas incompatíveis com a frente; sem fusão de vistas."
+        return None
+    choices = []
+    for role in PROFILE_ROLES:
+        if role not in refs:
+            continue
+        result = load(role)
+        if result is None:
+            continue
+        im, mask, ratio, info = result
+        check = summary["checks"][role]
+        check["accepted"] = bool(.29 < ratio < .74)
+        if not check["accepted"]:
+            check["reason"] = "Largura normalizada não compatível com perfil."
+            continue
+        # Actual width envelope must cover head/torso/legs; prefer a taller
+        # source with a stable silhouette over arbitrary file ordering.
+        left, right = span(mask)
+        if not np.isfinite((left + right).astype(float)).all() or np.median(right-left) < 5:
+            check.update(accepted=False, reason="Envelope lateral insuficiente.")
+            continue
+        choices.append((mask.shape[0], role, im, mask, info))
+    if not choices:
+        summary["reason"] = "Nenhum perfil registrado; reconstrução baseada apenas na frente."
+        return None
+    _, role, side, profile, side_info = max(choices, key=lambda item: (item[0], item[1]=="profile_right"))
+    a, b = span(profile)
+    midpoint = np.median((a+b)[len(a)//3:len(a)*2//3])*.5
+    facing_left = bool(np.median((a+b)[int(.945*len(a)):])*.5 < midpoint)
+    if facing_left:
+        profile = profile[:, ::-1]
+        side = side.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    back = back.transpose(Image.Transpose.FLIP_LEFT_RIGHT).resize((w,h),Image.Resampling.LANCZOS)
+    report["views"] = dict(
+        rear_box=back_info.get("source_box"), side_box=side_info.get("source_box"),
+        mirror_profile=facing_left, silhouette_iou=round(float(iou),4),
+        layout="labeled_front_back_profile", profile_role=role,
+    )
+    summary.update(status="registered_three_views", reason="Costas e um perfil validados e utilizados; revisão visual pendente.",
+                   used_for_geometry=["front", "back", role], used_for_texture=["front","back",role],
+                   retained_only=[r for r in EXTRA_ROLES if r in refs and r not in ("back", role)])
+    # Geometry currently uses front silhouette + side depth, with rear
+    # silhouette to validate correspondence and rear image for texture.
+    summary["used_for_geometry"] = ["front", role]
+    summary["validated_for_correspondence"] = ["back"]
+    return dict(back=back, rear=rear, side=side, profile=profile)
