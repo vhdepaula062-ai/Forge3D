@@ -1,0 +1,10 @@
+fastapi==0.168.5
+uvicorn==0.58.0
+python-multipart==0.0.37
+pillow==13.0.0
+numpy==2.5.5
+scipy==1.18.1
+trimesh==5.2.6
+scikit-image==0.26.0
+onnxruntime==1.32.0
+imageio==2.39.0

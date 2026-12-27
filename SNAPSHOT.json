@@ -1,0 +1,687 @@
+{
+  "snapshot": "2026-12-26",
+  "status": "development snapshot; last Astra task interrupted, not certified",
+  "source_files": [
+    {
+      "path": "character_anatomy.py",
+      "bytes": 11107,
+      "sha256": "daaedf9ea5ffe7bf93084e1c161958d9ed0ccb675e5376ee5ee6174247ecb020"
+    },
+    {
+      "path": "character_cloth.py",
+      "bytes": 3157,
+      "sha256": "ddcee36dacbb24dcd5c8f29cff6e4a04113778faf0d95c4268155daf9b5014f9"
+    },
+    {
+      "path": "character_fit.py",
+      "bytes": 10934,
+      "sha256": "6730c18fa18d561c4af7807fe3575094ad22495fe85402b191668a98385d43c8"
+    },
+    {
+      "path": "character_seams.py",
+      "bytes": 4649,
+      "sha256": "cabdf6a0b394133a7c2829846e3a8a55a27af437fa2337a493ce9fde836bef37"
+    },
+    {
+      "path": "character_views.py",
+      "bytes": 5209,
+      "sha256": "fa739c3cc3758db9e4126a70da75c35da0d5a2213cb77429d017057ee4255e44"
+    },
+    {
+      "path": "character_volume.py",
+      "bytes": 17321,
+      "sha256": "9aa72b0ad14f9eb1551fc589b4cd7615a776570b0c15a99c901c7be6e3d009f3"
+    },
+    {
+      "path": "heightmap_engine.py",
+      "bytes": 14457,
+      "sha256": "7630fbd702f8a10ca46745be21840930910fca4931dee4dd552cc8be736154d1"
+    },
+    {
+      "path": "mesh_post.py",
+      "bytes": 9139,
+      "sha256": "bf64fc7d486c420fce23292f6b9777e957bdd0ee3ab53e4ba8a2293d69699063"
+    },
+    {
+      "path": "motion_guard.py",
+      "bytes": 7772,
+      "sha256": "a46ba586876c568e8c4d5b14be769fd0969d40c403521d1d4ed5f30ac969e3a3"
+    },
+    {
+      "path": "prompt_parser.py",
+      "bytes": 7644,
+      "sha256": "04c167c983cca3c0f33bf1649730a114d0f89f3aebb7fd902f089fdcc55c19df"
+    },
+    {
+      "path": "server.py",
+      "bytes": 69183,
+      "sha256": "5f3f5951071e69b05804792a4d1b1c69b8d0d4759e707e36fcdb003cdfacf465"
+    },
+    {
+      "path": "sheet_combat.py",
+      "bytes": 5703,
+      "sha256": "ea32d125a2e0312f9062623788019a32c5cdd0283eb8216f79cdf880a72c1fe0"
+    },
+    {
+      "path": "sheet_detail.py",
+      "bytes": 4933,
+      "sha256": "1b0115e6257b6ba3b939d9eba6427ff81d570494d829e9354780dd7fd52c1080"
+    },
+    {
+      "path": "sheet_model.py",
+      "bytes": 30267,
+      "sha256": "4509a08bd64bdcf9a7c70535211c7a7cad6d2bfc941a4f99cd4f169e0509b6ac"
+    },
+    {
+      "path": "sheet_repair.py",
+      "bytes": 7632,
+      "sha256": "88c0a9dcd40bf3f034d26e8c7ebfb31146b52b6b3f61a614891cb4f795c7aa0c"
+    },
+    {
+      "path": "sheet_rig.py",
+      "bytes": 20069,
+      "sha256": "9a801e190d550ba7843b9946ea1b1e10362b79a70b4a83d455cb75c49b413a35"
+    },
+    {
+      "path": "test_sheet_export.py",
+      "bytes": 2290,
+      "sha256": "74a2c074805737549acadd551757d12ad9f9f2f47664c1ba1750c002d9cccbc7"
+    },
+    {
+      "path": "tripo_worker.py",
+      "bytes": 10367,
+      "sha256": "3d065b2a2d42a465ee2b3b5f7da9f7d1a58e11d3e5a33da082c319a36fa91ac2"
+    },
+    {
+      "path": "MOVIMENTOS.md",
+      "bytes": 4865,
+      "sha256": "5932cb3eace803d0dcbc6aadb98d230eb6b9ff69d666716841ddea65704f4812"
+    },
+    {
+      "path": "static/app.js",
+      "bytes": 29812,
+      "sha256": "cc9261422360a6fad27ddb456835171fc20e1666dbd94c65ebb0cf43db165367"
+    },
+    {
+      "path": "static/index.html",
+      "bytes": 18616,
+      "sha256": "f5b5cf133eb5de59b7f00a0552afab38bc7f3d82cae9866a9ec6ac96247bf699"
+    },
+    {
+      "path": "static/motion-io.js",
+      "bytes": 10002,
+      "sha256": "1f27897f8a95d9bc9e2f1c52c5dd1c83b3b70d1b3a67ed04f1db65e6dc54bcd6"
+    },
+    {
+      "path": "static/motion.js",
+      "bytes": 10149,
+      "sha256": "6fd1417c0d49c9d780796d7ff35091aa6258be2adaa5876f4afdbb9a12d4ddcf"
+    },
+    {
+      "path": "static/styles.css",
+      "bytes": 19022,
+      "sha256": "5663a3dd8c4863102be05cd93cfccdcf420b8c14fe4cdd0d61f520e8afe3b99c"
+    },
+    {
+      "path": "static/vendor/three/LICENSE",
+      "bytes": 1081,
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
+    },
+    {
+      "path": "static/vendor/three/build/three.module.js",
+      "bytes": 1272972,
+      "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/controls/OrbitControls.js",
+      "bytes": 29868,
+      "sha256": "5a44a9e86a2a0fb11933eed69bc2cd33c76a496854c1aed6ed776efa87d7b064"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/curves/NURBSCurve.js",
+      "bytes": 1878,
+      "sha256": "34dee297704432358680934a8d5acae35f05c71aa59ce7a8e97decb0ac38e452"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/curves/NURBSUtils.js",
+      "bytes": 7861,
+      "sha256": "86bcf4002721854739f6dc7fd185b5eb0540d6b8676feaae6979bb605baac85e"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/libs/fflate.module.js",
+      "bytes": 83291,
+      "sha256": "5686c3d02432a47d8e31f16cabc2d725bbf4531a3abb37cc6fd00142256e3730"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/loaders/BVHLoader.js",
+      "bytes": 9019,
+      "sha256": "7a991d754a320a824fe04ee5f9a974bc3b016d1554453ec0b276c1d4070bae00"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/loaders/FBXLoader.js",
+      "bytes": 101466,
+      "sha256": "e8c2a47dffc04ca5699839a6d80fa9140fd9c943f62cea8d074736d7de9c5d98"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/loaders/GLTFLoader.js",
+      "bytes": 108522,
+      "sha256": "d073b438e6a07e1359741dd5d6c76c953420cc0d4fd84eb1bdde94315540e6a3"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/loaders/OBJLoader.js",
+      "bytes": 21175,
+      "sha256": "022e0334f837c60506276e136faf3e54b21b20aea672eed4a0c50651d4fc0a5d"
+    },
+    {
+      "path": "static/vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "bytes": 31906,
+      "sha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb"
+    },
+    {
+      "path": "tests/inspect.cjs",
+      "bytes": 3386,
+      "sha256": "7ec5c451cbf6c28ff3a85486ba49bfb368b6b0b9143b973804e25de9b557ccd7"
+    },
+    {
+      "path": "tests/motion-check.cjs",
+      "bytes": 3965,
+      "sha256": "561cd66454d683ab30e6f6fed30d3bac1f2fa3f97473712caff1784d4230404a"
+    },
+    {
+      "path": "tests/package-lock.json",
+      "bytes": 1277,
+      "sha256": "15a4043338e62790f05ce2d6314bc8ec77adecd462936e524fef64c53979403e"
+    },
+    {
+      "path": "tests/package.json",
+      "bytes": 127,
+      "sha256": "ee28516e823145d4a94b7c73be929db01e1a9c86afb5fba299a7c4a551846bef"
+    },
+    {
+      "path": "tests/pose-review.cjs",
+      "bytes": 1653,
+      "sha256": "a75e5f14335f037818e400cd6507211b5ce51361b6ba4632d1bf76f919bb5ac3"
+    },
+    {
+      "path": "tests/ui-check.cjs",
+      "bytes": 2563,
+      "sha256": "1eb1c2174ce2abc45b0eeebe19f7436b837ce11242421966e53711b7ed3c3973"
+    },
+    {
+      "path": "vendor/Anime4K/Anime4K_Upscale_CNN_x2_M.glsl",
+      "bytes": 37685,
+      "sha256": "716e02098a68f0d648761f2b96b4dd139e1cb09b174bb369fca3aa34328fff7e"
+    },
+    {
+      "path": "vendor/Anime4K/LICENSE",
+      "bytes": 1063,
+      "sha256": "5bad448b737378e3d0c977ad0d0521fa37ad279a7e76ea9a31d9257eeb6953f5"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/KinemIQ_Mannequin.fbx",
+      "bytes": 2352444,
+      "sha256": "658e68891b0f1fc6258b7d62067db617495761ec23de85491e60b236a0e2f8b2"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/README.txt",
+      "bytes": 1623,
+      "sha256": "52b2a2ad3ffd1dc670b56fc175d83d71124e8f926af9c176d0509ba2ee208170"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/KinemIQ_Mannequin.glb",
+      "bytes": 804836,
+      "sha256": "3d1306e089f6374dc48fa6eb1354e94bd2ef4a8b1a90886ae23821cbfda93d3d"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/README.txt",
+      "bytes": 1623,
+      "sha256": "52b2a2ad3ffd1dc670b56fc175d83d71124e8f926af9c176d0509ba2ee208170"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Action_dance.glb",
+      "bytes": 93028,
+      "sha256": "0df403ae1568c87117b054786b0dd5d6fa42c89a21719bf669db94aff9979a1c"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Action_interact.glb",
+      "bytes": 133140,
+      "sha256": "6a96164d72a8108b6243fbdb8e587556ef7f3284f8412c697af919aed5a9d676"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Action_pick_up_from_a_table.glb",
+      "bytes": 86132,
+      "sha256": "5fdd3c2a8476c74119b4a5f1e56c74f5b3410338d8103144052a0fa7de41e2c4"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Action_sit_down.glb",
+      "bytes": 106148,
+      "sha256": "1f671d94f97e6ce3aae431d23e4607c8247d54bc6b0014d349aab578a737340b"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Action_stand_up_from_sitting.glb",
+      "bytes": 95496,
+      "sha256": "886b2e809a9a0887f033d4088b46d64d7261b58707b0dcc438f8ea3c98a9e94a"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Block_with_the_sword.glb",
+      "bytes": 102204,
+      "sha256": "6305a41890168c6e026acf69c6ea1e260f855e435e8c9d34261e5de08c70db6a"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Death_fall_backwards.glb",
+      "bytes": 148952,
+      "sha256": "92e1a5e1d7d66351b4dc746d5fc6d3e8ad67a70112aabcbedcad2d7744cc5399"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Dodge_roll.glb",
+      "bytes": 111592,
+      "sha256": "050adfb075510242762cba02b4305df8fe052b0b425997e238fb1b8c47095b76"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Hit_knockback.glb",
+      "bytes": 87452,
+      "sha256": "6a2c1cf84bb454e96cd70e57664d1bbe6a703b92713025368ef1166366ef7632"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Hit_to_the_chest.glb",
+      "bytes": 67252,
+      "sha256": "a66c2e4415b2b6c002b3f4627d4ea5438f650a7d8e5c2a2a58cfe96e48bd386d"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Hit_to_the_head.glb",
+      "bytes": 71316,
+      "sha256": "7c3b23e96d624392daedbe9bc5a624d98a04e481bbb71eea59f251a0f197ba81"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Idle_arms_folded_waiting.glb",
+      "bytes": 153428,
+      "sha256": "f2c55175d1b22e337305d0de5098033fdd87a5b100a02ecb98a286f2b859dee4"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Idle_crouching.glb",
+      "bytes": 171732,
+      "sha256": "a975bd615c924b49541972de76aecbcd94ae516490a5138fccbe240e31adf701"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Idle_relaxed.glb",
+      "bytes": 153404,
+      "sha256": "b17c79cd81730ac55c99d8adb53ad37d32bc270a9b7e4dd248f0d02d81add7cb"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Idle_sitting.glb",
+      "bytes": 120908,
+      "sha256": "9c8891e04f66c409dd6b985b77d6018977a03dbbc8dd14f57385eab25507aa8a"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Idle_talking.glb",
+      "bytes": 171656,
+      "sha256": "f8f0835fd7d26498dc144ec7b33f83a1a7b0bf204cab9040c419e1ef1cf873c0"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Idle_with_a_sword.glb",
+      "bytes": 120936,
+      "sha256": "10dab66f75b564b2b6a07b8eb33bc7e1c35976e0fdbf98a5bbcc8df09e3e58bb"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Idle_zombie.glb",
+      "bytes": 107508,
+      "sha256": "29414754e5c7b61ffe0d451ce886fb5b5bf9ef45431b7f87a83bdf0a879e065e"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Jump_in_the_air.glb",
+      "bytes": 153428,
+      "sha256": "9d06a413a8f196a51b96bde20d41344f8a51c03b6a014582aab862f266e91de2"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Jump_landing.glb",
+      "bytes": 103540,
+      "sha256": "17bc8dc499983f1de5bd4117bcab42810e63a51dd27ac526911a73d54dfa1621"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Jump_take_off.glb",
+      "bytes": 103588,
+      "sha256": "a210e6bff6e9de6571d08b96c4c6797992a5d3cb7f77fb9191a0a6775452e642"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Move_climb_up_1_m.glb",
+      "bytes": 79412,
+      "sha256": "80ac0c8d4f513e4ba2ec0b3713232f2357bdd5bb23b92c69a82bdb961b404d9c"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Move_get_up_from_the_ground.glb",
+      "bytes": 113276,
+      "sha256": "c73f732d845d57bff54ac07bf034310582b37c7ee3ecaaeb63bc6ae4780ec714"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Punch_cross_right_2.glb",
+      "bytes": 91468,
+      "sha256": "e7547ecf36f778480349a69c3808283d2938662606184db834c14290d12dc4e4"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Punch_hook_right_2.glb",
+      "bytes": 71300,
+      "sha256": "b8e9ff26e901e6845eb21f3a79e108fea237540fc7953c71b71df9783baf47c1"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Punch_jab_left_2.glb",
+      "bytes": 86072,
+      "sha256": "34be2dba2e78cf4094c69f2038f731fa4fad1a108041510cdbf33f36b774b851"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Run_jog_forwards.glb",
+      "bytes": 88856,
+      "sha256": "f0c256c391a014cac5f88e0eef32d846a238697b66910621824af53c74161d90"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Run_sprint.glb",
+      "bytes": 79420,
+      "sha256": "26a64e3b949e49565f8d89dee7af78e92e301ee54d526d2a8dc27d0c3501805e"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Strike_zombie_scratch.glb",
+      "bytes": 126224,
+      "sha256": "f55ce0b622042b827333a4e99eed7a67eb4f2befaf1346f06f2a3b4fa69f81e0"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Sword_slash.glb",
+      "bytes": 115580,
+      "sha256": "390ad08b2b4c3334bfe7066e41946738b718509c8c846c5e1797d96e324e2c43"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Walk_carrying.glb",
+      "bytes": 133176,
+      "sha256": "6c545eb477e8a2cb890084629c9978db2a9f15984068ac0aba571ec424e46ce6"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Walk_crouched_forwards.glb",
+      "bytes": 133192,
+      "sha256": "68b13d714dfe6108d5cc1cd598c8cb2e12e9f7ffdb66837f6fc95376c83bbe43"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Walk_formal.glb",
+      "bytes": 106252,
+      "sha256": "d568331a2dc0b08256345121b43973846938633513392de9f881c61f74f979da"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Walk_forwards.glb",
+      "bytes": 106244,
+      "sha256": "24413d093c5affdfd60706282bcfcace7a4aa6446f8d2ccc4513d1e7e2bacc45"
+    },
+    {
+      "path": "vendor/kinemiq/GLB/GLB/Walk_zombie_forwards.glb",
+      "bytes": 104844,
+      "sha256": "84fb7e8e355a090853cf8ed87776bfbd36d8f8c00ea6306d09c6e45e31051bfd"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Action_dance.fbx",
+      "bytes": 255164,
+      "sha256": "e39bfbe4f64583c34d0a40672812ff2ce75739ea39a23e96057451314b423e27"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Action_interact.fbx",
+      "bytes": 327532,
+      "sha256": "f15e922f6c2c45f70c9c8e101c0fb007e674f5dec5981a92d32aeef611e8ea66"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Action_pick_up_from_a_table.fbx",
+      "bytes": 240764,
+      "sha256": "eeb803bffc22f7a15c0884743572705567f9115b4b0a14f06ab0c4e714f5ae6c"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Action_sit_down.fbx",
+      "bytes": 276876,
+      "sha256": "2ae2338f697251ded6604447fb2821e2e47ffca4670e5b188455f61c25af0cdc"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Action_stand_up_from_sitting.fbx",
+      "bytes": 257644,
+      "sha256": "21dfc7c105d8b5786804bec90cf8799948de244c57095508309e248090eea742"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Block_with_the_sword.fbx",
+      "bytes": 269676,
+      "sha256": "f322f579df055b702ab810d0dd7ff8a20a83cee9bca7c362bded033adf231f64"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Death_fall_backwards.fbx",
+      "bytes": 354092,
+      "sha256": "7a999dd4e95ab48299dd254fbe8509e26505cc0d1d177888a8464ab4b25b77ff"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Dodge_roll.fbx",
+      "bytes": 286508,
+      "sha256": "ced9444975571e4c5cb6c133a9d90986979460459f8ac8f2b6b80d13fbe57d08"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Hit_knockback.fbx",
+      "bytes": 243100,
+      "sha256": "2b8c443c20b3e998e1e58fe85bd2b086b00fa6f4e84de3b6317ce7245120cce2"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Hit_to_the_chest.fbx",
+      "bytes": 206940,
+      "sha256": "9406fead98a12af874cb34a13c968bd80df0a1fbba01ab0fd923638c4f9c6fa0"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Hit_to_the_head.fbx",
+      "bytes": 214172,
+      "sha256": "0f84ef883a6e38b80be3ef8e6e1d7c77d4a2238e8d62b5d0ed2440c6e7e33f05"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Idle_arms_folded_waiting.fbx",
+      "bytes": 363756,
+      "sha256": "8b1ba5a78cf5a4025f03a2d7834bc8835b03a40ebea56f337701647cb1255b4f"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Idle_crouching.fbx",
+      "bytes": 395068,
+      "sha256": "fe235c634d0a665023c4d7c6bbf9f3609d9629df0825bad7c57dfcc480f0692e"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Idle_relaxed.fbx",
+      "bytes": 363692,
+      "sha256": "4e6581cf8173167ed64a6c69e66394d9299ea00addd3118dfd3760bc1e7f8925"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Idle_sitting.fbx",
+      "bytes": 303404,
+      "sha256": "5456de4b9e1321de478e0cad31abc0e030fb31d1e7f37a9c11edb07ae8a90c1c"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Idle_talking.fbx",
+      "bytes": 395052,
+      "sha256": "df9aa41580b6ac356051e2b0e873f7cb16f6501201e289d8f7b7cae7f55cca64"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Idle_with_a_sword.fbx",
+      "bytes": 303420,
+      "sha256": "40742698fe3f74cddf6feab4aa5cb5d6751c44cf69fb5adcd4c23b28d72e6053"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Idle_zombie.fbx",
+      "bytes": 279276,
+      "sha256": "9e6f25e89127d3684a55d260fe6914a42e325201d0492eab3808100b027b56c5"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Jump_in_the_air.fbx",
+      "bytes": 363708,
+      "sha256": "6e8cd0d2215b7a7175343172b9a23a1f5ae7b4b92ddcaefe6a2af7a53011fb48"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Jump_landing.fbx",
+      "bytes": 272044,
+      "sha256": "62fa9b0749fda3d6def1581e3b982b59d77cbd99605227eb91a7706eb214c797"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Jump_take_off.fbx",
+      "bytes": 272044,
+      "sha256": "97b49d58da7f1832d9ec85578e55e9ce611564939587a7ff4b70d19c6f4849b0"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Move_climb_up_1_m.fbx",
+      "bytes": 228652,
+      "sha256": "ccfd86620cb9ec21347ca1b08368a8e428e25fd90cb805ae4897ea53c4092194"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Move_get_up_from_the_ground.fbx",
+      "bytes": 291420,
+      "sha256": "74e0b45632dd61257c37b9a3c9370b3d40bd1b711c211b96290fbe461ff4437e"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Punch_cross_right_2.fbx",
+      "bytes": 250364,
+      "sha256": "05441fe4b1b6054e8223266dcab6ed1f0a2966d9ef8c00f632e6ab601f4d4895"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Punch_hook_right_2.fbx",
+      "bytes": 214188,
+      "sha256": "ab91d4e2346b1fe55420c3002c8ef85349fa5a08f7cf602360705e82f956ce70"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Punch_jab_left_2.fbx",
+      "bytes": 240700,
+      "sha256": "34471850e35956ca02ef018751b2833ca502349a0f26731083d4f0f8bc13614d"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Run_jog_forwards.fbx",
+      "bytes": 245532,
+      "sha256": "5f3e661d677e959518aea757d415a07407fdb014fef86136035d0a426498f971"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Run_sprint.fbx",
+      "bytes": 228620,
+      "sha256": "648b1280552e4d9766a610a387212e651476d331a35baeddb463bb106ccc738c"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Strike_zombie_scratch.fbx",
+      "bytes": 313084,
+      "sha256": "49a3d44430339cb525ad767cf99d22d40ef808458d2f56fb63a74e29a2041729"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Sword_slash.fbx",
+      "bytes": 293740,
+      "sha256": "2a805d3cbf5e891ef15323aa433761271fc717e80ab04fbf74fbffc67ba20dea"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Walk_carrying.fbx",
+      "bytes": 327516,
+      "sha256": "64b04886984dc75b056b35db310afccc3363f325d40a0295f9441a1d0a4aac8c"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Walk_crouched_forwards.fbx",
+      "bytes": 327564,
+      "sha256": "f50e35fbe127b8dc16156d58683e454ef71168758a01e81393b355514f8158b9"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Walk_formal.fbx",
+      "bytes": 276860,
+      "sha256": "f6cadc1bd06e1d6ae8d41caf300be21de51ac0ac9449413a34fd0f539f0a5b41"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Walk_forwards.fbx",
+      "bytes": 276876,
+      "sha256": "1b266cd12c96ebcb3df1f374962621434ed7bebba6e157d475ed13984cd86374"
+    },
+    {
+      "path": "vendor/kinemiq/FBX/FBX/Walk_zombie_forwards.fbx",
+      "bytes": 274492,
+      "sha256": "b2ee700f2292854d4b891535568d948bc0ad20d32610479a3a3c40502b6f0264"
+    },
+    {
+      "path": "vendor/character/depth.onnx",
+      "bytes": 27258801,
+      "sha256": "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d"
+    },
+    {
+      "path": "vendor/character/movenet.onnx",
+      "bytes": 25067197,
+      "sha256": "3dca9f6e5f8a64dc9935a5be06fd8bf81bf01e696c9c05c6f2a650e0a401b763"
+    },
+    {
+      "path": "vendor/character/u2netp.onnx",
+      "bytes": 4574861,
+      "sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/bake_texture.py",
+      "bytes": 5544,
+      "sha256": "5c4aa6964f07a0ca10c342c7d9cbfc0b9a65f5e11396bb307c46569349c3e1af"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/system.py",
+      "bytes": 9884,
+      "sha256": "dcb86cf2cfedd8a4d073fb3829d58f6e766a269824eabdd6cb313679b3646c5f"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/utils.py",
+      "bytes": 15646,
+      "sha256": "a306bedf79ca6d9417dda4fb6e9d61057962987dd7dcc3555893f640c13c7bf4"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/models/isosurface.py",
+      "bytes": 2499,
+      "sha256": "af5ab78894ac59037b584f64c1261a836227d6743ca0471d3047f13b523dc8fb"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/models/nerf_renderer.py",
+      "bytes": 5853,
+      "sha256": "867b7b840ae82b90120e2058056c5c05d1a130e5c07b84fd1814e494a1fd43b3"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/models/network_utils.py",
+      "bytes": 3597,
+      "sha256": "aa58bd479c8ab0a035816844ea9d38ec55374c7c07dbb77c68cfd6cbaaaa2de8"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/models/tokenizers/image.py",
+      "bytes": 2663,
+      "sha256": "c23d879961a2342fe44a9cfa31e7a73536d1d93cc2fdcbb6373e4ff4c23b0688"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/models/tokenizers/triplane.py",
+      "bytes": 1282,
+      "sha256": "4de016e2dc5120c46eda8e9b994e4352769af25fd6a47dddacf2825d5eb45f10"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/models/transformer/attention.py",
+      "bytes": 26994,
+      "sha256": "a421066aba88eec96197296de89d03bbe07e2befe08d62544fba6c1c10fdc1ac"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/models/transformer/basic_transformer_block.py",
+      "bytes": 13536,
+      "sha256": "fd0d8c27b9f26dcb48be3dbcf050cbbffc8fb64bc0d7c1c63ebfe62c4159d15e"
+    },
+    {
+      "path": "vendor/TripoSR/tsr/models/transformer/transformer_1d.py",
+      "bytes": 9544,
+      "sha256": "5e4a2d3085834f699aafd71c3198e45d9a0c80a0dcef95f36f26fe102d916e68"
+    },
+    {
+      "path": "vendor/TripoSR/LICENSE",
+      "bytes": 1101,
+      "sha256": "13aff551d7009dea9d44cc5e200f8493e0e9d5171be0ab19940e6f20f54c7e17"
+    },
+    {
+      "path": "vendor/TripoSR/README.md",
+      "bytes": 5498,
+      "sha256": "a78f53242e4d4f990641a7c515334a991acba1decc2451ea1142baa691c4fa73"
+    },
+    {
+      "path": "vendor/TripoSR/requirements.txt",
+      "bytes": 215,
+      "sha256": "c089b083016ac4e027e39460d6438c77ce18dbc592b5efdbad9b848fa7b8fdcb"
+    },
+    {
+      "path": "vendor/TripoSR/run.py",
+      "bytes": 6483,
+      "sha256": "109c3dab411120dcab0b774368ba95cb928ded0433b39e0c6df80b887aea744b"
+    },
+    {
+      "path": "vendor/TripoSR/gradio_app.py",
+      "bytes": 7333,
+      "sha256": "d9554d998a2e2d5e8e941617b7e0522e477d33eaf2e3c097ec6fbe7f3d783041"
+    }
+  ],
+  "notes": "Original sources copied; MOVIMENTOS.md and tests/ui-check.cjs portability edits; additional setup/docs."
+}

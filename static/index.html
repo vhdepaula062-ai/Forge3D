@@ -1,0 +1,297 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forge3D Studio</title>
+  <link rel="icon" href="data:,">
+  <script type="importmap">{"imports":{"three":"/static/vendor/three/build/three.module.js","three/addons/":"/static/vendor/three/examples/jsm/"}}</script>
+  <link rel="stylesheet" href="/static/styles.css?v=motion3" />
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 7v10l9 5 9-5V7"/><path d="M12 12v10"/></svg>
+        </div>
+        <span class="logo-text">Forge3D</span>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="create">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+          <span>Criar</span>
+        </button>
+        <button class="nav-item" data-view="assets">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+          <span>Meus Assets</span>
+        </button>
+        <button class="nav-item" data-view="engines">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.5-2.6L18.9 13c.1-.3.1-.7.1-1Z"/></svg>
+          <span>Motores</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="avatar">N</div>
+          <div class="user-meta">
+            <div class="user-name">Meu Estúdio</div>
+            <div class="user-sub">local • offline</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="pageTitle">Criar modelo 3D</h1>
+          <p class="page-sub" id="pageSub">Gere assets 3D com texto, imagem ou presets — tudo local na sua máquina.</p>
+        </div>
+        <div class="topbar-right">
+          <div class="status-pill" id="healthPill"><span class="status-dot"></span><span id="healthText">checando motores...</span></div>
+        </div>
+      </header>
+
+      <section class="workspace" id="view-create">
+        <div class="create-panel">
+          <div class="mode-tabs">
+            <button class="mode-tab" data-mode="text">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V4h16v3M9 20h6M12 4v16" stroke-linecap="round"/></svg>
+              Texto para 3D
+            </button>
+            <button class="mode-tab active" data-mode="image">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.2"/><path d="m21 16-5.2-5.2L6 20"/></svg>
+              Imagem para 3D
+            </button>
+            <button class="mode-tab" data-mode="preset">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 7v10l9 5 9-5V7"/></svg>
+              Presets 3D
+            </button>
+          </div>
+
+          <div class="mode-pane" id="mode-text">
+            <label class="label">Descreva o objeto 3D</label>
+            <textarea id="promptInput" class="prompt-box" rows="5" placeholder="Ex: a small wooden crate, a stone rock, a medieval sword, a big tower, a low platform..."></textarea>
+            <div class="prompt-hints">
+              <button class="chip" data-prompt="a small wooden crate">crate</button>
+              <button class="chip" data-prompt="a big stone rock">pedra grande</button>
+              <button class="chip" data-prompt="a medieval sword">espada</button>
+              <button class="chip" data-prompt="a small tree">árvore</button>
+              <button class="chip" data-prompt="a treasure chest">baú</button>
+              <button class="chip" data-prompt="a tall tower">torre</button>
+              <button class="chip" data-prompt="a simple house">casa</button>
+              <button class="chip" data-prompt="a round shield">escudo</button>
+            </div>
+            <div class="row-actions">
+              <div class="mini-note">Criação procedural a partir da descrição.</div>
+              <button class="primary-btn" id="btnTextGen"><span class="btn-label">Gerar pelo texto</span></button>
+            </div>
+          </div>
+          <div class="mode-pane active" id="mode-image">
+            <label class="label" for="fileInput">Imagem ou prancha de personagem</label>
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden />
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Selecionar imagem">
+              <div class="drop-inner" id="dropInner">
+                <div class="drop-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg></div>
+                <p class="drop-title">Solte a imagem ou clique para abrir</p>
+                <p class="drop-sub">JPG, PNG ou WebP · até 20 MB</p>
+              </div>
+              <img class="input-preview hidden" id="inputPreview" alt="Referência enviada" />
+              <button class="clear-btn hidden" id="clearBtn" aria-label="Remover imagem">×</button>
+            </div>
+            <label class="reconstruction" for="engineMode">Reconstrução
+              <select id="engineMode">
+                <option value="auto" selected>Auto (fidelidade: visão CV + volume/textura pela imagem)</option>
+                <option value="universal">Personagem universal (ajuste pela imagem)</option>
+                <option value="humanoid">Humanoide (corpo/busto pela imagem)</option>
+                <option value="creature">Criatura/orgânico (adaptativo pela imagem)</option>
+                <option value="triposr">TripoSR neural local (objeto isolado, lento/RAM)</option>
+                <option value="heightmap">Relevo/volume rápido (prévia)</option>
+                <option value="swordsman_template">Template espadachim (não 1:1)</option>
+              </select>
+            </label>
+            <div class="move-request">
+              <label for="motionPrompt">Movimento <span>opcional</span></label>
+              <div><input id="motionPrompt" type="text" maxlength="160" autocomplete="off" placeholder="Ex. caminhar devagar ou golpe de espada">
+              <button id="applyMotion" class="hidden" type="button">Aplicar</button></div>
+              <small>O corpo e a pose vêm da imagem. O texto só muda o movimento.</small>
+            </div>
+            <details class="advanced">
+              <summary>Opções para objetos isolados</summary>
+                            <div class="settings-grid">
+                <label class="setting"><span>Remover fundo</span><span class="toggle"><input id="removeBg" type="checkbox" checked/><i></i></span></label>
+                <label class="setting"><span>Resolução TripoSR — <b id="resVal">160</b></span><input id="mcRes" type="range" min="96" max="256" step="16" value="160"/></label>
+              </div>
+            </details>
+            <div class="row-actions">
+              <div class="mini-note">Use uma figura com contornos visíveis. Vistas ocultas são estimadas.</div>
+              <button class="primary-btn" id="btnImageGen">
+                <span class="btn-label">Gerar modelo 3D</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-6-5 5 5-5 5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="mode-pane" id="mode-preset">
+            <label class="label">Escolha um preset</label>
+            <div class="preset-grid" id="assetGrid">
+              <button class="preset-card active" data-kind="crate"><span class="preset-ico">▣</span><span>Crate</span></button>
+              <button class="preset-card" data-kind="barrel"><span class="preset-ico">◉</span><span>Barrel</span></button>
+              <button class="preset-card" data-kind="rock"><span class="preset-ico">◈</span><span>Rock</span></button>
+              <button class="preset-card" data-kind="tree"><span class="preset-ico">⍋</span><span>Tree</span></button>
+              <button class="preset-card" data-kind="sword"><span class="preset-ico">†</span><span>Sword</span></button>
+              <button class="preset-card" data-kind="shield"><span class="preset-ico">◍</span><span>Shield</span></button>
+              <button class="preset-card" data-kind="house"><span class="preset-ico">⌂</span><span>House</span></button>
+              <button class="preset-card" data-kind="tower"><span class="preset-ico">⎔</span><span>Tower</span></button>
+              <button class="preset-card" data-kind="chest"><span class="preset-ico">▤</span><span>Chest</span></button>
+              <button class="preset-card" data-kind="table"><span class="preset-ico">π</span><span>Table</span></button>
+              <button class="preset-card" data-kind="chair"><span class="preset-ico">⑁</span><span>Chair</span></button>
+              <button class="preset-card" data-kind="wall"><span class="preset-ico">▭</span><span>Wall</span></button>
+              <button class="preset-card" data-kind="stairs"><span class="preset-ico">≡</span><span>Stairs</span></button>
+              <button class="preset-card" data-kind="ramp"><span class="preset-ico">◢</span><span>Ramp</span></button>
+              <button class="preset-card" data-kind="platform"><span class="preset-ico">▱</span><span>Platform</span></button>
+              <button class="preset-card" data-kind="sign"><span class="preset-ico">⚑</span><span>Sign</span></button>
+              <button class="preset-card" data-kind="coin"><span class="preset-ico">●</span><span>Coin</span></button>
+              <button class="preset-card" data-kind="pedestal"><span class="preset-ico">⌅</span><span>Pedestal</span></button>
+            </div>
+            <div class="settings-grid three">
+              <label class="setting">
+                <div class="setting-top"><span>Largura</span><b id="pWidthVal">1.0</b></div>
+                <input type="range" id="pWidth" min="0.2" max="4" step="0.1" value="1.0"/>
+              </label>
+              <label class="setting">
+                <div class="setting-top"><span>Altura</span><b id="pHeightVal">1.0</b></div>
+                <input type="range" id="pHeight" min="0.1" max="4" step="0.1" value="1.0"/>
+              </label>
+              <label class="setting">
+                <div class="setting-top"><span>Profundidade</span><b id="pDepthVal">1.0</b></div>
+                <input type="range" id="pDepth" min="0.2" max="4" step="0.1" value="1.0"/>
+              </label>
+            </div>
+            <div class="row-actions">
+              <div class="mini-note">Motor local: <b>Procedural 3D</b> (OBJ instantâneo)</div>
+              <button class="primary-btn" id="btnPresetGen">
+                <span class="btn-label">Gerar preset 3D</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14m-6-5 5 5-5 5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="gen-status" id="genStatus">
+            <span class="dot idle" id="statusDot"></span>
+            <span id="statusText" role="status">Pronto para gerar.</span>
+          </div>
+        </div>
+
+        <div class="preview-panel">
+          <div class="preview-head">
+            <div>
+              <div class="preview-title">Inspeção 3D</div>
+              <div class="preview-sub" id="previewSub">Seu modelo aparece aqui</div>
+            </div>
+            <div class="preview-actions">
+              <a id="report" class="ghost-btn hidden" download="report.json">Relatório</a>
+              <a id="downloadObj" class="ghost-btn disabled" href="#" download="model.obj">Baixar .obj</a>
+              <a id="downloadGlb" class="ghost-btn disabled" href="#" download="model.glb">Baixar .glb</a>
+            </div>
+          </div>
+          <div class="inspection hidden" id="inspection">
+            <select id="variant" aria-label="Pose"><option value="model">No ombro</option><option value="sling">Nas costas</option><option value="combat">Em combate</option></select>
+            <button data-angle="0">Frente</button><button data-angle="90">Perfil</button><button data-angle="180">Costas</button>
+            <button id="faceZoom">Rosto</button>
+            <button id="rotate" aria-pressed="false">Giro 360°</button>
+            <button id="compare" aria-pressed="false">Comparar</button>
+          </div>
+          <div class="viewer" id="viewer">
+            <div class="viewer-empty" id="viewerEmpty">
+              <div class="empty-cube">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" width="44" height="44">
+                  <path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 7v10l9 5 9-5V7"/><path d="M12 12v10"/>
+                </svg>
+              </div>
+              <p>Nenhum modelo gerado ainda</p>
+              <span>Use Texto, Imagem ou Preset para criar um asset 3D</span>
+            </div>
+            <canvas id="threeCanvas"></canvas>
+            <div id="comparison" class="hidden">
+              <img id="original" alt="Vista frontal da prancha original" />
+              <span>Referência</span><span>Modelo 3D</span>
+              <input type="range" id="split" min="0" max="100" value="50" aria-label="Divisão entre a referência e o GLB"/>
+            </div>
+            <div class="viewer-overlay hidden" id="viewerOverlay">
+              <div class="spinner"></div>
+              <p id="overlayText">gerando...</p>
+            </div>
+          </div>
+          <section id="motions" class="hidden" aria-label="Animação do personagem">
+            <div class="transport">
+              <button id="playPause">Reproduzir</button>
+              <select id="clip" aria-label="Movimento"></select>
+              <input id="scrub" type="range" aria-label="Tempo da animação" value="0" min="0" max="1" step="0.001">
+              <output id="timestamp" for="scrub">0,00 s</output>
+              <select id="speed" aria-label="Velocidade"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+              <label><input id="loop" type="checkbox" checked> Repetir</label>
+            </div>
+            <div class="motion-files">
+              <button id="rest">Pose original</button>
+              <a href="https://www.mixamo.com/" target="_blank" rel="noopener noreferrer">Mixamo ↗</a>
+              <button id="importMotion" title="FBX com animação do Mixamo ou GLB humanoide">Importar FBX / GLB</button>
+              <input type="file" accept=".fbx,.glb" id="motionFile" hidden>
+              <button id="saveMotion">Baixar GLB animado</button>
+            </div>
+            <div id="motionInfo" role="status"></div>
+          </section>
+          <div class="viewer-meta">
+            <span id="metaInfo">motor: local</span>
+            <span>arraste para girar • scroll para zoom</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="assets-view hidden" id="view-assets">
+        <div class="assets-head">
+          <h2>Meus Assets</h2>
+          <button class="ghost-btn" id="refreshJobsBtn" type="button">Atualizar</button>
+        </div>
+        <div class="assets-grid" id="jobsList"></div>
+      </section>
+
+      <section class="assets-view hidden" id="view-engines">
+        <div class="assets-head">
+          <h2>Motores locais</h2>
+        </div>
+        <div class="engine-cards">
+          <div class="engine-card">
+            <div class="engine-badge on">AUTOMÁTICO</div>
+            <h3>Personagens e pranchas</h3>
+            <p>Estima contorno, profundidade e articulações. Ajusta os movimentos ao corpo inteiro, ao busto ou a uma forma livre. Pranchas registradas também podem oferecer poses adicionais.</p>
+          </div>
+          <div class="engine-card">
+            <div class="engine-badge on">ATIVO</div>
+            <h3>Imagem → 3D (TripoSR neural local)</h3>
+            <p>Reconstrução neural local (TripoSR MIT) com pós-processamento: limpeza de malha, suavização e textura projetada da imagem original para fidelidade visual.</p>
+          </div>
+          <div class="engine-card">
+            <div class="engine-badge on">ATIVO</div>
+            <h3>Imagem → 3D (Heightmap Pro fallback)</h3>
+            <p>Se o TripoSR falhar, o relevo serve apenas como prévia. A fidelidade 3D continua sem aprovação.</p>
+          </div>
+          <div class="engine-card">
+            <div class="engine-badge on">ATIVO</div>
+            <h3>Presets 3D Paramétricos</h3>
+            <p>Assets prontos (monster/robot/character/props) com tamanho e seed, exportação local e preview imediato.</p>
+          </div>
+        </div>
+                <div class="engine-note">
+          A conclusão do processamento indica que o arquivo foi gerado. A aprovação visual exige comparar o modelo exportado com a referência.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/static/app.js?v=characters6"></script>
+</body>
+</html>
