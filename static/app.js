@@ -90,6 +90,11 @@ els.promptChips.forEach(chip => chip.addEventListener('click', () => {
 async function refreshHealth(){
   try{
     const h = await fetchJson('/api/health');
+    for(const [key,name] of Object.entries({sf3d:'Stable Fast 3D',spar3d:'SPAR3D',trellis2:'TRELLIS.2'})){
+      const option=document.querySelector('#engineMode option[value="'+key+'"]');
+      const info=h.engines?.[key];
+      if(option){option.disabled=!info?.available;option.textContent=info?.available?name+' (opcional)':name+' (indisponível)';option.title=info?.note||'';}
+    }
     const recon = h.engines?.local_recon_advanced;
     const hm = h.engines?.image_to_3d_heightmap;
     const proc = h.engines?.procedural;
@@ -514,7 +519,7 @@ async function startImage(){
   fd.append('engine_mode', String((document.getElementById('engineMode')||{}).value || 'auto'));
   try{
     const health=await fetchJson('/api/health');
-    if(!health.engines?.character_volume?.available && !['heightmap','triposr'].includes(fd.get('engine_mode'))){
+    if(!health.engines?.character_volume?.available && !['heightmap','triposr','sf3d','spar3d','trellis2'].includes(fd.get('engine_mode'))){
       throw new Error('Esta instância não tem o motor de personagens. Abra o Forge3D atualizado.');
     }
     const data = await fetchJson('/api/generate/image-to-3d', { method:'POST', body: fd });

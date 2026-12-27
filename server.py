@@ -34,6 +34,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
+from optional_engines import ENGINES as OPTIONAL_ENGINES, status as optional_status, generate as optional_generate
+
 ROOT = Path(__file__).resolve().parent
 OUTPUTS = ROOT / "outputs"
 JOBS_DIR = ROOT / "jobs"
@@ -333,6 +335,23 @@ def _run_image_to_3d(job_id: str, image_path: Path, remove_bg: bool, foreground_
             update_job(job_id, status="processing", message="Analisando imagem (vis?o computacional local)...")
             out = OUTPUTS / job_id
             out.mkdir(parents=True, exist_ok=True)
+            if engine_mode in OPTIONAL_ENGINES:
+                from PIL import Image, ImageOps
+                from heightmap_engine import _remove_bg_simple
+                with Image.open(image_path) as source:
+                    image=ImageOps.exif_transpose(source).convert("RGBA")
+                    image.thumbnail((1536,1536),Image.Resampling.LANCZOS)
+                    if remove_bg:
+                        image=_remove_bg_simple(image)
+                    ref=out/"optional-input.png"
+                    image.save(ref)
+                update_job(job_id,status="processing",message=f"Reconstruindo com {OPTIONAL_ENGINES[engine_mode]}...")
+                result=optional_generate(engine_mode,ref,out)
+                result.update({"glb_url":f"/api/jobs/{job_id}/file/model.glb",
+                   "obj_url":None,"quality_note":"GLB exportado; valide a fidelidade visual. Rig/animação não gerados por este motor."})
+                if (out/"points.ply").is_file():result["ply_url"]=f"/api/jobs/{job_id}/file/points.ply"
+                update_job(job_id,status="done",message="GLB criado; revisão visual pendente.",result=result)
+                return
             py = ROOT / ".venv312" / "Scripts" / "python.exe"
             src_for_mode = image_path
             sheet_detected = False
@@ -1245,6 +1264,7 @@ def health():
         "ok": True,
         "name": "Forge3D Studio",
         "engines": {
+            **{key: optional_status(key) for key in OPTIONAL_ENGINES},
             "procedural": {"available": True, "modes": ["text_params_to_3d_asset"]},
             "text_to_3d": {"available": True},
             "image_to_3d_heightmap": {"available": True},
@@ -1379,7 +1399,9 @@ async def generate_image_to_3d(
     except Exception as exc:
         raise HTTPException(400, "Arquivo de imagem inválido.") from exc
     engine_mode = (engine_mode or "auto").strip().lower()
-    if engine_mode not in {"auto", "triposr", "heightmap", "swordsman_template","universal","creature","humanoid"}:
+    if engine_mode in OPTIONAL_ENGINES and not optional_status(engine_mode)["available"]:
+        raise HTTPException(503, detail=optional_status(engine_mode)["note"])
+    if engine_mode not in {"auto","triposr","heightmap","swordsman_template","universal","creature","humanoid",*OPTIONAL_ENGINES}:
         engine_mode = "auto"
     job = new_job("image_to_3d", "local_recon", {"filename": image.filename, "remove_bg": remove_bg, "mc_resolution": mc_resolution, "engine_mode": engine_mode})
     job_dir = JOBS_DIR / job["id"]
@@ -1420,6 +1442,7 @@ def generate_procedural(payload: Dict[str, Any] = Body(...)):
 def engines():
     return {
         "engines": [
+            *[{"id":key,"name":name,**optional_status(key)} for key,name in OPTIONAL_ENGINES.items()],
             {"id": "sheet_swordsman", "name": "Prancha de espadachim", "available": health()["engines"]["sheet_swordsman"]["available"], "note": "Ajusta um perfil paramétrico às vistas compatíveis e exporta GLBs com textura."},
             {"id": "triposr_local", "name": "Imagem -> 3D (TripoSR local, neural)", "available": VENDOR_TRIPOSR.exists() and (ROOT / ".venv312" / "Scripts" / "python.exe").exists(), "note": "Reconstrução neural local (TripoSR MIT) + polimento + textura projetada. Melhor que heightmap, mas CPU e mais lento."},
             {"id": "heightmap_pro", "name": "Imagem -> 3D (Heightmap Pro fallback)", "available": True, "note": "Fallback local com silhueta/profundidade + polimento/textura projetada. Útil quando RAM/ambiente bloqueia o neural."},
